@@ -21,7 +21,6 @@ target_include_directories(KalmanFilter
 target_link_libraries(KalmanFilter
     PUBLIC
         Eigen3::Eigen
-        KalmanFilter
 )
 
 option(BUILD_TESTING "Enable testing and build tests" ON)
