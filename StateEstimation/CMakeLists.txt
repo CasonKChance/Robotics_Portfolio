@@ -35,7 +35,7 @@ if(BUILD_TESTING)
     target_link_libraries(KalmanFilterTests
         PRIVATE
             KalmanFilter
-            GTest::gtest
+            GTest::gtest_main
     )
 
     include(GoogleTest)
