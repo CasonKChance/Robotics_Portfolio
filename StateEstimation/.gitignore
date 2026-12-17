@@ -1,0 +1,10 @@
+# IDE / Editor files
+.vscode/
+.idea/
+*.swp
+
+# Build files
+build/
+
+#.DS_Store
+.DS_Store
