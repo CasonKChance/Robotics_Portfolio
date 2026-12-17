@@ -34,7 +34,7 @@ if(BUILD_TESTING)
 
     target_link_libraries(KalmanFilterTests
         PRIVATE
-            KalmantFilter
+            KalmanFilter
             GTest::gtest
     )
 
