@@ -259,7 +259,7 @@ project_7_treasure_hunting_robot/
 - The association between the color of the circle and the coordinates produced are hard-coded rather than derived
 - When updating the translational odometry drift, the robot uses the location of the center of the hint circle rather than the robots actual position, creating slight inaccuracies
 - The robot must be manually controlled rather than being able to move around autonomously
-- Odometry drift correction is far from perfect and the robot frequently and progressively become misaligned. In future projects I will fuse odometry, IMU, and wheel encoder data to create more accurate localization
+- Odometry drift correction is far from perfect and the robot frequently and progressively become misaligned. In future projects I will use sensor fusion and kalman filters to create more accurate localization
   
 ## Technologies
 
