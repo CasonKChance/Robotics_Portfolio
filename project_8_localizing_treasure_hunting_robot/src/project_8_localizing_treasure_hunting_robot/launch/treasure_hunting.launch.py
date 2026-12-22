@@ -133,6 +133,19 @@ def generate_launch_description():
         parameters=[ekf_config_path],
     )
 
+    # Life cycle manager for EKF node
+    lifecycle_manager_node = Node(
+        package='nav2_lifecycle_manager',
+        executable='lifecycle_manager',
+        name='lifecycle_manager_localization',
+        output='screen',
+        parameters=[{
+            'use_sim_time': True,
+            'autostart': True,
+            'node_names': ['ekf_filter_node']
+        }]
+    )
+
     # RViz
     rviz_config = PathJoinSubstitution([
         package_share,
@@ -197,6 +210,7 @@ def generate_launch_description():
         robot_state_publisher,
         spawn_robot,
         ekf_node,
+        lifecycle_manager_node,
         rviz,
         robot_controller,
         velocimeter,
