@@ -23,6 +23,17 @@ target_link_libraries(KalmanFilter
         Eigen3::Eigen
 )
 
+add_library(ExtendedKalmanFilter SHARED src/ExtendedKalmanFilter.cpp)
+target_include_directories(ExtendedKalmanFilter
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(ExtendedKalmanFilter
+    PUBLIC
+        Eigen3::Eigen
+)
+
 option(BUILD_TESTING "Enable testing and build tests" ON)
 
 if(BUILD_TESTING)
