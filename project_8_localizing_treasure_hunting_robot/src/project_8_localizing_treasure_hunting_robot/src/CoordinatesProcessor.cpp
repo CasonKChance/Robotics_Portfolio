@@ -1,6 +1,4 @@
-#include <project_7_treasure_hunting_robot/CoordinatesProcessor.h>
-
-#include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>
+#include <project_8_localizing_treasure_hunting_robot/CoordinatesProcessor.h>
 
 using namespace std::placeholders;
 
