@@ -1,5 +1,6 @@
 ekf_filter_node:
   ros__parameters:
+    use_sim_time: true
     frequency: 30.0
     two_d_mode: true
     publish_tf: true
@@ -38,14 +39,14 @@ ekf_filter_node:
         false, # z
         false, # roll
         false, # pitch
-        false, # yaw
+        true, # yaw
         false, # vx
         false, # vy
         false, # vz
         false, # vroll
         false, # vpitch
         true, # vyaw
-        false, # ax
+        true, # ax
         false, # ay
         false, # az
       ]
