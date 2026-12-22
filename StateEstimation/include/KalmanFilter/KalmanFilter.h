@@ -15,21 +15,17 @@ public:
     void update(const Eigen::VectorXd& measurement);
 
     const Eigen::VectorXd& getState() const { return x_; };
-    void setState(const Eigen::VectorXd& state);
-
     const Eigen::MatrixXd& getStateCovariance() const { return P_; };
-    void setStateCovariance(const Eigen::MatrixXd& covariance);
-
     const Eigen::MatrixXd& getStateTransitionFunction() const { return F_; };
-    void setStateTransitionFunction(const Eigen::MatrixXd& transition_function);
-
     const Eigen::MatrixXd& getProcessNoiseCovariance() const { return Q_; };
-    void setProcessNoiseCovariance(const Eigen::MatrixXd& process_noise_covariance);
-
     const Eigen::MatrixXd& getMeasurementFunction() const { return H_; };
-    void setMeasurementFunction(const Eigen::MatrixXd& measurement_function);
-
     const Eigen::MatrixXd& getMeasurementNoiseCovariance() const { return R_; };
+
+    void setState(const Eigen::VectorXd& state);
+    void setStateCovariance(const Eigen::MatrixXd& covariance);
+    void setStateTransitionFunction(const Eigen::MatrixXd& transition_function);
+    void setProcessNoiseCovariance(const Eigen::MatrixXd& process_noise_covariance);
+    void setMeasurementFunction(const Eigen::MatrixXd& measurement_function);
     void setMeasurementNoiseCovariance(const Eigen::MatrixXd& measurement_noise_covariance);
 
 private:
@@ -40,6 +36,7 @@ private:
     Eigen::MatrixXd Q_; // Process noise covariance matrix
     Eigen::MatrixXd H_; // Measurement function
     Eigen::MatrixXd R_; // Measurement noise covariance matrix
+    
     int dimensions_x_; // Number of state dimensions
     int dimensions_z_; // Number of measurement dimensions
     bool measurement_function_configured_{false};
