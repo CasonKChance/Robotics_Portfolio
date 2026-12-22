@@ -49,6 +49,17 @@ if(BUILD_TESTING)
             GTest::gtest_main
     )
 
+    add_executable(ExtendedKalmanFilterTests
+        tests/TestExtendedKalmanFilter.cpp
+    )
+
+    target_link_libraries(ExtendedKalmanFilterTests
+        PRIVATE
+            ExtendedKalmanFilter
+            GTest::gtest_main
+    )
+
     include(GoogleTest)
     gtest_discover_tests(KalmanFilterTests)
+    gtest_discover_tests(ExtendedKalmanFilterTests)
 endif()
