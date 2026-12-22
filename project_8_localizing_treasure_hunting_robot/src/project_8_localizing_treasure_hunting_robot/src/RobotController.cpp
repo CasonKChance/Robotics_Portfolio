@@ -62,7 +62,7 @@ RobotController::RobotController(const rclcpp::NodeOptions & options)
   }
 
   std::string font_path =
-    (ament_index_cpp::get_package_share_path("project_7_treasure_hunting_robot") / "assets" /
+    (ament_index_cpp::get_package_share_path("project_8_localizing_treasure_hunting_robot") / "assets" /
     "arial.ttf").string();
   font_ = TTF_OpenFont(font_path.c_str(), 18);
   if (!font_) {
