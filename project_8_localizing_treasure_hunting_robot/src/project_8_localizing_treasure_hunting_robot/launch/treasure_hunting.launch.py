@@ -121,7 +121,7 @@ def generate_launch_description():
     map_to_odom_transform_publisher = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
-        arguments=['--yaw', '-1.57', '--frame-id', 'map', '--child-frame-id', 'odom']
+        arguments=['--yaw', '1.57', '--frame-id', 'map', '--child-frame-id', 'odom']
     )
 
     # RViz
