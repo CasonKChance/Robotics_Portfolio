@@ -117,11 +117,20 @@ def generate_launch_description():
         ]
     )
 
-    # Map to odom transform publisher
-    map_to_odom_transform_publisher = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=['--frame-id', 'map', '--child-frame-id', 'odom']
+    # EKF Config
+    ekf_config_path = PathJoinSubstitution([
+        package_share,
+        'config',
+        'ekf.yaml'
+    ])
+
+    # EKF Node
+    ekf_node = Node(
+        package='robot_localization',
+        executable='ekf_node',
+        name='ekf_filter_node',
+        output='screen',
+        parameters=[ekf_config_path],
     )
 
     # RViz
@@ -187,7 +196,7 @@ def generate_launch_description():
         gazebo_server,
         robot_state_publisher,
         spawn_robot,
-        map_to_odom_transform_publisher,
+        ekf_node,
         rviz,
         robot_controller,
         velocimeter,

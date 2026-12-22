@@ -1,0 +1,53 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    # Input 0: Wheel Odometry (/nav_msgs/Odometry)
+    odom0: /odom
+    odom0_config: [
+        false, # x
+        false, # y
+        false, # z
+        false, # roll
+        false, # pitch
+        false, # yaw
+        true, # vx
+        true, # vy
+        false, # vz
+        false, # vroll
+        false, # vpitch
+        false, # vyaw
+        false, # ax
+        false, # ay
+        false, # az
+      ]
+    odom0_differential: false
+
+    # Input 1: IMU
+    imu0: /imu
+    imu0_config: [
+        false, # x
+        false, # y
+        false, # z
+        false, # roll
+        false, # pitch
+        true, # yaw
+        false, # vx
+        false, # vy
+        false, # vz
+        false, # vroll
+        false, # vpitch
+        true, # vyaw
+        true, # ax
+        false, # ay
+        false, # az
+      ]
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true
