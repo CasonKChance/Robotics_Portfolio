@@ -142,7 +142,8 @@ def generate_launch_description():
         parameters=[{
             'use_sim_time': True,
             'autostart': True,
-            'node_names': ['ekf_filter_node']
+            'node_names': ['ekf_filter_node'],
+            'bond_timeout': 0.0
         }]
     )
 
