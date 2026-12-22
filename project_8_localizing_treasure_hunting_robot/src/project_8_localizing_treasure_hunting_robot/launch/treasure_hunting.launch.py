@@ -117,6 +117,13 @@ def generate_launch_description():
         ]
     )
 
+    # Map to odom transform publisher
+    map_to_odom_transform_publisher = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=['--yaw', '-1.57', '--frame-id', 'map', '--child-frame-id', 'odom']
+    )
+
     # RViz
     rviz_config = PathJoinSubstitution([
         package_share,
@@ -180,6 +187,7 @@ def generate_launch_description():
         gazebo_server,
         robot_state_publisher,
         spawn_robot,
+        map_to_odom_transform_publisher,
         rviz,
         robot_controller,
         velocimeter,
