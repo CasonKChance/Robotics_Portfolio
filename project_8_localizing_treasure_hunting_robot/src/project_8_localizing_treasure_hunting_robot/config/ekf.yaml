@@ -9,7 +9,7 @@ ekf_filter_node:
     base_link_frame: base_link
     world_frame: odom
 
-    # Input 0: Wheel Odometry (/nav_msgs/Odometry)
+    # Input 0: Wheel Odometry
     odom0: /odom
     odom0_config: [
         false, # x
@@ -38,14 +38,14 @@ ekf_filter_node:
         false, # z
         false, # roll
         false, # pitch
-        true, # yaw
+        false, # yaw
         false, # vx
         false, # vy
         false, # vz
         false, # vroll
         false, # vpitch
         true, # vyaw
-        true, # ax
+        false, # ax
         false, # ay
         false, # az
       ]
