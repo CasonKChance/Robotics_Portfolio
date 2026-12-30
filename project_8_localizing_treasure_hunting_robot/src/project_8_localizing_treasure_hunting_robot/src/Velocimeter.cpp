@@ -16,7 +16,7 @@ Velocimeter::Velocimeter(const rclcpp::NodeOptions & options)
 : rclcpp::Node("velocity_logger", options)
 {
     imu_subscription_ = this->create_subscription<sensor_msgs::msg::Imu>(
-        "imu",
+        "imu/data",
         10,
         std::bind(&Velocimeter::imuTopicCallback, this, _1)
     );
