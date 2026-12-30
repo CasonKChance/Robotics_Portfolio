@@ -172,6 +172,16 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}]
     )
 
+    # Localization
+    localization = Node(
+        package='project_8_localizing_treasure_hunting_robot',
+        executable='Localization',
+        name='Localization',
+        output='screen',
+        emulate_tty=True,
+        parameters=[{'use_sim_time': True}]
+    )
+
     return LaunchDescription([
         launch_gz_gui_arg,
         gz_bridge,
@@ -184,5 +194,6 @@ def generate_launch_description():
         robot_controller,
         velocimeter,
         image_decoder,
-        coordinates_processor
+        coordinates_processor,
+        localization
     ])

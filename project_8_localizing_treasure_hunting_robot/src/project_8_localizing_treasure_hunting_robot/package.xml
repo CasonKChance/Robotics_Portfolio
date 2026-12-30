@@ -12,7 +12,13 @@
   <depend>sensor_msgs</depend>
   <depend>nav_msgs</depend>
   <depend>visualization_msgs</depend>
+  <depend>sdl2</depend>
+  <depend>sdl2-ttf</depend>
   <depend>ament_index_cpp</depend>
+  <depend>tf2</depend>
+  <depend>tf2_geometry_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>eigen</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

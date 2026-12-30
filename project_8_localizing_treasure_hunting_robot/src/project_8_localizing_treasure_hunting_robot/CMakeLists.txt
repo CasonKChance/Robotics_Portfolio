@@ -15,14 +15,22 @@ find_package(visualization_msgs REQUIRED)
 find_package(SDL2 REQUIRED CONFIG COMPONENTS SDL2)
 find_package(SDL2_ttf REQUIRED)
 find_package(ament_index_cpp REQUIRED)
-find_package(rclpy REQUIRED)
-find_package(cv_bridge REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_geometry_msgs REQUIRED)
+find_package(Eigen3 REQUIRED)
+
+add_subdirectory(
+    ../../../StateEstimation
+    ${CMAKE_CURRENT_BINARY_DIR}/StateEstimation
+)
 
 # Declare C++ library for core classes
 add_library(${PROJECT_NAME}_lib
   src/RobotController.cpp
   src/Velocimeter.cpp
   src/CoordinatesProcessor.cpp
+  src/Localization.cpp
 )
 
 # Export include directories
@@ -42,6 +50,11 @@ target_link_libraries(${PROJECT_NAME}_lib
     SDL2::SDL2
     SDL2_ttf::SDL2_ttf
     ament_index_cpp::ament_index_cpp
+    tf2::tf2
+    tf2_ros::tf2_ros
+    tf2_geometry_msgs::tf2_geometry_msgs
+    Eigen3::Eigen
+    ExtendedKalmanFilter
 )
 
 add_executable(RobotController src/RobotControllerMain.cpp)
@@ -62,6 +75,12 @@ target_link_libraries(CoordinatesProcessor
     ${PROJECT_NAME}_lib
 )
 
+add_executable(Localization src/LocalizationMain.cpp)
+target_link_libraries(Localization
+  PUBLIC
+    ${PROJECT_NAME}_lib
+)
+
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
   set(ament_cmake_copyright_FOUND TRUE)
@@ -76,6 +95,7 @@ install(
     RobotController
     Velocimeter
     CoordinatesProcessor
+    Localization
   EXPORT ${PROJECT_NAME}_libTargets
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib
@@ -87,6 +107,12 @@ install(
     src/ImageDecoder.py
   DESTINATION lib/${PROJECT_NAME}
   RENAME ImageDecoder
+)
+
+install(
+  TARGETS ExtendedKalmanFilter
+  LIBRARY DESTINATION lib
+  ARCHIVE DESTINATION lib
 )
 
 install(DIRECTORY
