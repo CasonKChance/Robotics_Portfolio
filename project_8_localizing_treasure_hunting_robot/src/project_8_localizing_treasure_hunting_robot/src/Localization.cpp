@@ -142,9 +142,9 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
         return;
     }
 
-    const double dt = (this->now() - last_filter_time_).seconds();
+    const double dt = (msg->header.stamp - last_filter_time_).seconds();
     predict(dt);
-    last_filter_time_ = this->now();
+    last_filter_time_ = msg->header.stamp;
 
     orientation.normalize();
 
@@ -190,13 +190,13 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
         return;
     }
 
-    const double dt = (this->now() - last_filter_time_).seconds();
+    const double dt = (msg->header.stamp - last_filter_time_).seconds();
     predict(dt);
 
     current_linear_velocity_ = linear_velocity;
     current_angular_velocity_ = angular_velocity;
 
-    last_filter_time_ = this->now();
+    last_filter_time_ = msg->header.stamp;
 
     if (!odom_received_) {
         odom_received_ = true;
