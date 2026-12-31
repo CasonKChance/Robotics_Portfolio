@@ -1,7 +1,7 @@
 #include <project_8_localizing_treasure_hunting_robot/TelemetryDashboard.h>
 
-#include "tf2/LinearMath/Quaternion.h"
-#include "tf2/LinearMath/Matrix3x3.h"
+#include "tf2/LinearMath/Quaternion.hpp"
+#include "tf2/LinearMath/Matrix3x3.hpp"
 
 #include <functional>
 #include <cmath>
