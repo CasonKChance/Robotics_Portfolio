@@ -113,8 +113,8 @@ void Localization::predict(const double dt)
     // Additional model uncertainty per unit time.
     Eigen::MatrixXd W = Eigen::MatrixXd::Zero(3, 3);
 
-    W(0, 0) = std::pow(0.02, 2);
-    W(1, 1) = std::pow(0.02, 2);
+    W(0, 0) = std::pow(0.0225, 2);
+    W(1, 1) = std::pow(0.0225, 2);
     W(2, 2) = std::pow(0.03, 2);
 
     // Calculate the process noise covariance.
