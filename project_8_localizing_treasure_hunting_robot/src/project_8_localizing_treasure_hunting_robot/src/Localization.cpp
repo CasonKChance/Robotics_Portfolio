@@ -127,6 +127,12 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
         return;
     }
 
+
+    const rclcpp::Time msg_time(msg->header.stamp, this->get_clock()->get_clock_type());
+    if (msg_time < last_filter_time_) {
+        return;
+    }
+
     // Check whether IMU orientation is available.
     if (msg->orientation_covariance[0] == -1.0) {
         return;
@@ -142,9 +148,9 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
         return;
     }
 
-    const double dt = (msg->header.stamp - last_filter_time_).seconds();
+    const double dt = (msg_time - last_filter_time_).seconds();
     predict(dt);
-    last_filter_time_ = msg->header.stamp;
+    last_filter_time_ = msg_time;
 
     orientation.normalize();
 
@@ -181,6 +187,8 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
 
 void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
 {
+    const rclcpp::Time msg_time(msg->header.stamp, this->get_clock()->get_clock_type());
+
     const double linear_velocity = msg->twist.twist.linear.x;
     const double angular_velocity = msg->twist.twist.angular.z;
 
@@ -190,13 +198,13 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
         return;
     }
 
-    const double dt = (msg->header.stamp - last_filter_time_).seconds();
+    const double dt = (msg_time - last_filter_time_).seconds();
     predict(dt);
 
     current_linear_velocity_ = linear_velocity;
     current_angular_velocity_ = angular_velocity;
 
-    last_filter_time_ = msg->header.stamp;
+    last_filter_time_ = msg_time;
 
     if (!odom_received_) {
         odom_received_ = true;
@@ -217,7 +225,7 @@ void Localization::broadcastMapToOdomTransform()
             "odom",
             "base_footprint",
             last_filter_time_,
-            100ms
+            rclcpp::Duration::from_seconds(0.0)
         );
     }
     catch (const tf2::TransformException& exception) {
@@ -257,7 +265,7 @@ void Localization::broadcastMapToOdomTransform()
     geometry_msgs::msg::TransformStamped map_to_odom_msg;
     map_to_odom_msg.header.frame_id = "map";
     map_to_odom_msg.child_frame_id = "odom";
-    map_to_odom_msg.header.stamp = odom_base_msg.header.stamp;
+    map_to_odom_msg.header.stamp = last_filter_time_;
 
     map_to_odom_msg.transform = tf2::toMsg(T_map_odom);
 
