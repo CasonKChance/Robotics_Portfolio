@@ -191,7 +191,7 @@ def generate_launch_description():
     localization_evaluator = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='LocalizationEvaluator',
-        name='LocalizationEvaluator',
+        name='localization_evaluator',
         output='screen',
         parameters=[{'use_sim_time': True}],
         condition=IfCondition(launch_evaluator)
