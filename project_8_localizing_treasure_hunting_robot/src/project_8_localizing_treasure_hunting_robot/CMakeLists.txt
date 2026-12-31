@@ -110,6 +110,12 @@ install(
 )
 
 install(
+  PROGRAMS src/LocalizationEvaluator.py
+  DESTINATION lib/${PROJECT_NAME}
+  RENAME LocalizationEvaluator
+)
+
+install(
   TARGETS ExtendedKalmanFilter
   LIBRARY DESTINATION lib
   ARCHIVE DESTINATION lib

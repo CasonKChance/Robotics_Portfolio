@@ -14,7 +14,7 @@ using namespace std::placeholders;
 
 /* Public Member Functions */
 Localization::Localization(rclcpp::NodeOptions options)
-: Node("localization_node", options),
+: Node("localization", options),
   ekf_(3, 1)  // Initialize EKF with state dimension 3 and measurement dimension 1
 {
     // State: [x, y, theta]
@@ -186,6 +186,9 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
     corrected_state[2] = normalizeAngle(corrected_state[2]);
     ekf_.setState(corrected_state);
 
+    // Publish pose estimate
+    publishEstimatedPose();
+
     // Broadcast the updated map -> odom transform.
     broadcastMapToOdomTransform();
 }
@@ -208,6 +211,9 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
         current_angular_velocity_ = angular_velocity;
         last_filter_time_ = msg_time;
         odom_received_ = true;
+
+        // Publish pose estimate
+        publishEstimatedPose();
         
         return;
     }
@@ -228,6 +234,11 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
         odom_received_ = true;
     }
 
+
+    // Publish pose estimate
+    publishEstimatedPose();
+
+    // Broadcast transform
     broadcastMapToOdomTransform();
 }
 
@@ -296,9 +307,6 @@ void Localization::broadcastMapToOdomTransform()
 
     // Broadcast the calculated transform.
     tf_broadcaster_->sendTransform(map_to_odom_msg);
-
-    // Publish pose estimate
-    publishEstimatedPose();
 }
 
 void Localization::publishEstimatedPose()

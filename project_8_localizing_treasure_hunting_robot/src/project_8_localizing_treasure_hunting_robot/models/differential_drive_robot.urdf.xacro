@@ -330,6 +330,19 @@
             <odom_publish_frequency>50</odom_publish_frequency>
         </plugin>
 
+        <!-- Ground Truth Publisher used for Localization Evaluation -->
+        <plugin filename="gz-sim-odometry-publisher-system"
+                name="gz::sim::systems::OdometryPublisher">
+            <odom_frame>world</odom_frame>
+            <robot_base_frame>base_footprint</robot_base_frame>
+            <odom_topic>/ground_truth</odom_topic>
+            <odom_covariance_topic>/ground_truth_covariance</odom_covariance_topic>
+            <tf_topic>/ground_truth_tf</tf_topic>
+            <odom_publish_frequency>50</odom_publish_frequency>
+            <dimensions>2</dimensions>
+            <gaussian_noise>0.0</gaussian_noise>
+        </plugin>
+
         <!-- Joint State Publisher Plugin -->
         <plugin filename="gz-sim-joint-state-publisher-system"
                 name="gz::sim::systems::JointStatePublisher">

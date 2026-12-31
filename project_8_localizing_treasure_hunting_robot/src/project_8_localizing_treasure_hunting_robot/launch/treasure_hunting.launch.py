@@ -15,6 +15,12 @@ def generate_launch_description():
         description='Boolean for launching the Gazebo GUI'
     )
 
+    launch_evaluator = LaunchConfiguration('launch_evaluator')
+    launch_evaluator_arg = DeclareLaunchArgument(
+        'launch_evaluator', default_value='true',
+        description='Record localization performance for on-demand reports'
+    )
+
     package_share = FindPackageShare('project_8_localizing_treasure_hunting_robot')
     gz_package_share = FindPackageShare('ros_gz_sim')
 
@@ -137,7 +143,7 @@ def generate_launch_description():
     robot_controller = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='RobotController',
-        name='RobotController',
+        name='robot_controller',
         output='screen',
         emulate_tty=True
     )
@@ -146,7 +152,7 @@ def generate_launch_description():
     telemetry_dashboard = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='TelemetryDashboard',
-        name='TelemetryDashboard',
+        name='telemetry_dashboard',
         output='screen',
         emulate_tty=True,
         prefix='xterm -title "TelemetryDashboard" -geometry 48x10 -e',
@@ -157,7 +163,7 @@ def generate_launch_description():
     image_decoder = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='ImageDecoder',
-        name='ImageDecoder',
+        name='image_decoder',
         output='screen',
         emulate_tty=True
     )
@@ -166,7 +172,7 @@ def generate_launch_description():
     coordinates_processor = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='CoordinatesProcessor',
-        name='CoordinatesProcessor',
+        name='coordinates_processor',
         output='screen',
         emulate_tty=True,
         parameters=[{'use_sim_time': True}]
@@ -176,14 +182,24 @@ def generate_launch_description():
     localization = Node(
         package='project_8_localizing_treasure_hunting_robot',
         executable='Localization',
-        name='Localization',
+        name='localization',
         output='screen',
         emulate_tty=True,
         parameters=[{'use_sim_time': True}]
     )
 
+    localization_evaluator = Node(
+        package='project_8_localizing_treasure_hunting_robot',
+        executable='LocalizationEvaluator',
+        name='LocalizationEvaluator',
+        output='screen',
+        parameters=[{'use_sim_time': True}],
+        condition=IfCondition(launch_evaluator)
+    )
+
     return LaunchDescription([
         launch_gz_gui_arg,
+        launch_evaluator_arg,
         gz_bridge,
         gz_image_bridge,
         gazebo_gui,
@@ -195,5 +211,6 @@ def generate_launch_description():
         telemetry_dashboard,
         image_decoder,
         coordinates_processor,
-        localization
+        localization,
+        localization_evaluator
     ])
