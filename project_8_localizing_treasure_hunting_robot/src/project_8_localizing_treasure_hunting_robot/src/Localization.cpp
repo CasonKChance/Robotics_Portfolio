@@ -187,14 +187,27 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
 
 void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
 {
-    const rclcpp::Time msg_time(msg->header.stamp, this->get_clock()->get_clock_type());
-
     const double linear_velocity = msg->twist.twist.linear.x;
     const double angular_velocity = msg->twist.twist.angular.z;
 
     if (!std::isfinite(linear_velocity) || !std::isfinite(angular_velocity)) {
         RCLCPP_WARN(this->get_logger(), "Received non-finite odometry velocities.");
 
+        return;
+    }
+
+    const rclcpp::Time msg_time(msg->header.stamp, this->get_clock()->get_clock_type());
+
+    if (!odom_received_) {
+        current_linear_velocity_ = linear_velocity;
+        current_angular_velocity_ = angular_velocity;
+        last_filter_time_ = msg_time;
+        odom_received_ = true;
+        
+        return;
+    }
+
+    if (msg_time < last_filter_time_) {
         return;
     }
 
@@ -209,11 +222,18 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
     if (!odom_received_) {
         odom_received_ = true;
     }
+
+    broadcastMapToOdomTransform();
 }
 
 void Localization::broadcastMapToOdomTransform()
 {
    if (!odom_received_) {
+        return;
+    }
+
+    // Check if the transform is available at last_filter_time_ without blocking or throwing
+    if (!tf_buffer_->canTransform("odom", "base_footprint", last_filter_time_, tf2::durationFromSec(0.0))) {
         return;
     }
 
