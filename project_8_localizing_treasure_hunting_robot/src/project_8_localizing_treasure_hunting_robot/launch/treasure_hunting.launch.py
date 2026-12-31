@@ -142,14 +142,14 @@ def generate_launch_description():
         emulate_tty=True
     )
 
-    # Velocimeter
-    velocimeter = Node(
+    # TelemetryDashboard
+    telemetry_dashboard = Node(
         package='project_8_localizing_treasure_hunting_robot',
-        executable='Velocimeter',
-        name='Velocimeter',
+        executable='TelemetryDashboard',
+        name='TelemetryDashboard',
         output='screen',
         emulate_tty=True,
-        prefix='xterm -title "Velocimeter" -geometry 48x10 -e',
+        prefix='xterm -title "TelemetryDashboard" -geometry 48x10 -e',
         parameters=[{'use_sim_time': True}]
     )
 
@@ -192,7 +192,7 @@ def generate_launch_description():
         spawn_robot,
         rviz,
         robot_controller,
-        velocimeter,
+        telemetry_dashboard,
         image_decoder,
         coordinates_processor,
         localization

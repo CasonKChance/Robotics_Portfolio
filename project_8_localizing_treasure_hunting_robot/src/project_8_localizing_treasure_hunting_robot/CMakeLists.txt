@@ -28,7 +28,7 @@ add_subdirectory(
 # Declare C++ library for core classes
 add_library(${PROJECT_NAME}_lib
   src/RobotController.cpp
-  src/Velocimeter.cpp
+  src/TelemetryDashboard.cpp
   src/CoordinatesProcessor.cpp
   src/Localization.cpp
 )
@@ -63,8 +63,8 @@ target_link_libraries(RobotController
     ${PROJECT_NAME}_lib
 )
 
-add_executable(Velocimeter src/VelocimeterMain.cpp)
-target_link_libraries(Velocimeter
+add_executable(TelemetryDashboard src/TelemetryDashboardMain.cpp)
+target_link_libraries(TelemetryDashboard
   PUBLIC
     ${PROJECT_NAME}_lib
 )
@@ -93,7 +93,7 @@ install(
   TARGETS
     ${PROJECT_NAME}_lib
     RobotController
-    Velocimeter
+    TelemetryDashboard
     CoordinatesProcessor
     Localization
   EXPORT ${PROJECT_NAME}_libTargets
