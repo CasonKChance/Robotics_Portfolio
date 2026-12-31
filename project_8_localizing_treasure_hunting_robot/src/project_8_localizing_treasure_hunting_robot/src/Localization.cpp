@@ -53,25 +53,14 @@ Localization::Localization(rclcpp::NodeOptions options)
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(this);
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
-
-    last_prediction_time_ = this->now();
-    prediction_timer_ = this->create_wall_timer(
-        100ms, 
-        std::bind(&Localization::predictionLoop, this)
-    );
 }
 
-
 /* Private Member Functions */
-void Localization::predictionLoop()
+void Localization::predict(const double dt)
 {
     if (!odom_received_) {
         return;
     }
-
-    const rclcpp::Time current_time = this->now();
-    const double dt = (current_time - last_prediction_time_).seconds();
-    last_prediction_time_ = current_time;
 
     if (!std::isfinite(dt) || dt <= 0.0) {
         return;
@@ -85,8 +74,8 @@ void Localization::predictionLoop()
     const double theta = state(2);
 
     // Retrieve latest control inputs
-    const double v = linear_velocity_;
-    const double omega = angular_velocity_;
+    const double v = current_linear_velocity_;
+    const double omega = current_angular_velocity_;
 
     // Evaluate nonlinear motion model
     Eigen::VectorXd predicted_state(3);
@@ -99,10 +88,9 @@ void Localization::predictionLoop()
     // Construct state transition Jacobian.
     Eigen::MatrixXd F(3, 3);
 
-    F <<
-        1.0, 0.0, -v * std::sin(theta) * dt,
-        0.0, 1.0,  v * std::cos(theta) * dt,
-        0.0, 0.0,  1.0;
+    F <<    1.0, 0.0, -v * std::sin(theta) * dt,
+            0.0, 1.0,  v * std::cos(theta) * dt,
+            0.0, 0.0,  1.0;
 
     // Control input noise covariance.
     Eigen::MatrixXd M = Eigen::MatrixXd::Zero(2, 2);
@@ -113,10 +101,9 @@ void Localization::predictionLoop()
     // Control input Jacobian.
     Eigen::MatrixXd G(3, 2);
 
-    G <<
-        std::cos(theta) * dt, 0.0,
-        std::sin(theta) * dt, 0.0,
-        0.0,                 dt;
+    G <<    std::cos(theta) * dt, 0.0,
+            std::sin(theta) * dt, 0.0,
+            0.0,                 dt;
 
     // Additional model uncertainty per unit time.
     Eigen::MatrixXd W = Eigen::MatrixXd::Zero(3, 3);
@@ -132,9 +119,6 @@ void Localization::predictionLoop()
 
     // Perform the EKF prediction.
     ekf_.predict(predicted_state, F);
-    
-    // Broadcast the updated localization transform.
-    broadcastMapToOdomTransform();
 }
 
 void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
@@ -158,6 +142,10 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
         return;
     }
 
+    const double dt = (this->now() - last_filter_time_).seconds();
+    predict(dt);
+    last_filter_time_ = this->now();
+
     orientation.normalize();
 
     // Extract the measured yaw.
@@ -167,13 +155,13 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
     );
 
     // Retrieve the predicted yaw.
-    const double predicted_yaw = ekf_.getState()(2);
+    const double predicted_yaw = ekf_.getState()[2];
 
     // Calculate and normalize the angular innovation.
     Eigen::VectorXd innovation(1);
     const double yaw_error = measured_yaw - predicted_yaw;
 
-    innovation(0) = normalizeAngle(yaw_error);
+    innovation[0] = normalizeAngle(yaw_error);
 
     // Construct the measurement Jacobian.
     Eigen::MatrixXd H(1, 3);
@@ -184,8 +172,11 @@ void Localization::imuTopicCallback(const sensor_msgs::msg::Imu::SharedPtr msg)
 
     // Normalize the corrected heading.
     Eigen::VectorXd corrected_state = ekf_.getState();
-    corrected_state(2) = normalizeAngle(corrected_state(2));
+    corrected_state[2] = normalizeAngle(corrected_state[2]);
     ekf_.setState(corrected_state);
+
+    // Broadcast the updated map -> odom transform.
+    broadcastMapToOdomTransform();
 }
 
 void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
@@ -199,12 +190,15 @@ void Localization::odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr ms
         return;
     }
 
-    linear_velocity_ = linear_velocity;
-    angular_velocity_ = angular_velocity;
+    const double dt = (this->now() - last_filter_time_).seconds();
+    predict(dt);
 
-    // Initialize prediction timing on the first valid message.
+    current_linear_velocity_ = linear_velocity;
+    current_angular_velocity_ = angular_velocity;
+
+    last_filter_time_ = this->now();
+
     if (!odom_received_) {
-        last_prediction_time_ = this->now();
         odom_received_ = true;
     }
 }
@@ -222,7 +216,8 @@ void Localization::broadcastMapToOdomTransform()
         odom_base_msg = tf_buffer_->lookupTransform(
             "odom",
             "base_footprint",
-            tf2::TimePointZero
+            last_filter_time_,
+            100ms
         );
     }
     catch (const tf2::TransformException& exception) {
@@ -244,9 +239,9 @@ void Localization::broadcastMapToOdomTransform()
     // Retrieve the estimated EKF pose.
     const Eigen::VectorXd state = ekf_.getState();
 
-    const double x = state(0);
-    const double y = state(1);
-    const double theta = state(2);
+    const double x = state[0];
+    const double y = state[1];
+    const double theta = state[2];
 
     // Construct the estimated orientation.
     tf2::Quaternion orientation;
