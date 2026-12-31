@@ -41,6 +41,7 @@ void TelemetryDashboard::odomTopicCallback(nav_msgs::msg::Odometry::UniquePtr ms
 
 void TelemetryDashboard::poseEstimationCallback(geometry_msgs::msg::PoseWithCovarianceStamped::UniquePtr msg)
 {
+    RCLCPP_INFO(this->get_logger(), "MSG RECEIVED");
     current_estimated_pose_.x = msg->pose.pose.position.x;
     current_estimated_pose_.y = msg->pose.pose.position.y;
 
