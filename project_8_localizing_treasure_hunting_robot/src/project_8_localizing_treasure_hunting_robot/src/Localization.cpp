@@ -50,6 +50,11 @@ Localization::Localization(rclcpp::NodeOptions options)
         std::bind(&Localization::odomTopicCallback, this, _1)
     );
 
+    pose_estimation_publisher_ = this->create_publisher<geometry_msgs::msg::PoseWithCovarianceStamped>(
+        "/localization/estimation",
+        10
+    );
+
     tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(this);
     tf_buffer_ = std::make_unique<tf2_ros::Buffer>(this->get_clock());
     tf_listener_ = std::make_unique<tf2_ros::TransformListener>(*tf_buffer_);
@@ -69,9 +74,9 @@ void Localization::predict(const double dt)
     // Current estimated state
     const Eigen::VectorXd state = ekf_.getState();
 
-    const double x = state(0);
-    const double y = state(1);
-    const double theta = state(2);
+    const double x = state[0];
+    const double y = state[1];
+    const double theta = state[2];
 
     // Retrieve latest control inputs
     const double v = current_linear_velocity_;
@@ -291,6 +296,46 @@ void Localization::broadcastMapToOdomTransform()
 
     // Broadcast the calculated transform.
     tf_broadcaster_->sendTransform(map_to_odom_msg);
+
+    // Publish pose estimate
+    publishEstimatedPose();
+}
+
+void Localization::publishEstimatedPose()
+{
+    const Eigen::VectorXd state = ekf_.getState();
+    const Eigen::MatrixXd P = ekf_.getStateCovariance();
+
+    geometry_msgs::msg::PoseWithCovarianceStamped msg;
+
+    msg.header.stamp = last_filter_time_;
+    msg.header.frame_id = "map";
+
+    msg.pose.pose.position.x = state[0];
+    msg.pose.pose.position.y = state[1];
+    msg.pose.pose.position.z = 0.0;
+
+    tf2::Quaternion q;
+    q.setRPY(0.0, 0.0, state[2]);
+    msg.pose.pose.orientation = tf2::toMsg(q);
+
+    // Covariance (map 3x3 [x, y, theta] into 6x6 [x, y, z, roll, pitch, yaw])
+    msg.pose.covariance.fill(0.0);
+
+    // X and Y variances & cross-covariances (indices 0, 1, 6, 7)
+    msg.pose.covariance[0] = P(0, 0); // var(x)
+    msg.pose.covariance[1] = P(0, 1); // cov(x, y)
+    msg.pose.covariance[6] = P(1, 0); // cov(y, x)
+    msg.pose.covariance[7] = P(1, 1); // var(y)
+
+    // Yaw (theta) variance & cross-covariances (indices 5, 11, 30, 31, 35)
+    msg.pose.covariance[5]  = P(0, 2); // cov(x, yaw)
+    msg.pose.covariance[11] = P(1, 2); // cov(y, yaw)
+    msg.pose.covariance[30] = P(2, 0); // cov(yaw, x)
+    msg.pose.covariance[31] = P(2, 1); // cov(yaw, y)
+    msg.pose.covariance[35] = P(2, 2); // var(yaw)
+
+    pose_estimation_publisher_->publish(msg);
 }
 
 double Localization::normalizeAngle(double angle) const

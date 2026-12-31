@@ -13,6 +13,7 @@
 #include "geometry_msgs/msg/pose.hpp"
 #include "geometry_msgs/msg/twist.hpp"
 #include "geometry_msgs/msg/transform_stamped.hpp"
+#include "geometry_msgs/msg/pose_with_covariance_stamped.hpp"
 
 #include <memory>
 
@@ -27,6 +28,7 @@ private:
 
     rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr imu_subscription_;
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr odom_subscription_;
+    rclcpp::Publisher<geometry_msgs::msg::PoseWithCovarianceStamped>::SharedPtr pose_estimation_publisher_;
     rclcpp::Time last_filter_time_;
 
     std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
@@ -45,6 +47,8 @@ private:
     void odomTopicCallback(const nav_msgs::msg::Odometry::SharedPtr msg);
 
     void broadcastMapToOdomTransform();
+
+    void publishEstimatedPose();
 
     /**
      * @brief Normalizes an angle to the range [-pi, pi].
