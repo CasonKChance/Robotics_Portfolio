@@ -30,7 +30,7 @@ public:
     explicit TelemetryDashboard(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
 
 private:
-    State current_estimated_pose_;    // Represents the current estimated pose [x, y, theta] of the robot.
+    Pose current_estimated_pose_;    // Represents the current estimated pose [x, y, theta] of the robot.
     double current_speed_;             // Represents the current speed (m/s) of the robot.
 
     rclcpp::Subscription < nav_msgs::msg::Odometry > ::SharedPtr odom_subscription_;
@@ -53,7 +53,7 @@ private:
      * @param msg Data packet received from localization.
      */
     void poseEstimationCallback(geometry_msgs::msg::PoseWithCovarianceStamped::UniquePtr msg);
-    
+
     /**
      * @brief Logs the current twist and prints it to the console.
      */
