@@ -55,7 +55,7 @@ void TelemetryDashboard::poseEstimationCallback(geometry_msgs::msg::PoseWithCova
     double roll, pitch, yaw;
     m.getRPY(roll, pitch, yaw);
 
-    current_estimated_pose_.theta = yaw;
+    current_estimated_pose_.yaw = yaw;
 
     printTelemetryData();
 }
@@ -68,11 +68,11 @@ void TelemetryDashboard::printTelemetryData()
         "\tEstimated Pose: \n"
         "\t\tx: %.2f\n"
         "\t\ty: %.2f\n"
-        "\t\ttheta (rad): %.2f\n",
+        "\t\tyaw (rad): %.2f\n",
         current_speed_,
         current_estimated_pose_.x,
         current_estimated_pose_.y,
-        current_estimated_pose_.theta
+        current_estimated_pose_.yaw
     );
 
     static bool initialized = false;
@@ -92,11 +92,11 @@ void TelemetryDashboard::printTelemetryData()
         "\tEstimated Pose:\n"
         "\t\tx: %5.2f\033[K\n"
         "\t\ty: %5.2f\033[K\n"
-        "\t\ttheta (rad): %5.2f\033[K\n",
+        "\t\tyaw (rad): %5.2f\033[K\n",
         std::abs(current_speed_) > kZeroThreshold ? current_speed_ : 0.00,
         std::abs(current_estimated_pose_.x) > kZeroThreshold ? current_estimated_pose_.x : 0.00,
         std::abs(current_estimated_pose_.y) > kZeroThreshold ? current_estimated_pose_.y : 0.00,
-        std::abs(current_estimated_pose_.theta) > kZeroThreshold ? current_estimated_pose_.theta : 0.00
+        std::abs(current_estimated_pose_.yaw) > kZeroThreshold ? current_estimated_pose_.yaw : 0.00
     );
 
     // Save current cursor position (\033[s)

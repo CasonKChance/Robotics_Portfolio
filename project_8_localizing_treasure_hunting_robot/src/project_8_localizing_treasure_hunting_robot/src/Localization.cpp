@@ -17,7 +17,7 @@ Localization::Localization(rclcpp::NodeOptions options)
 : Node("localization", options),
   ekf_(3, 1)  // Initialize EKF with state dimension 3 and measurement dimension 1
 {
-    // State: [x, y, theta]
+    // State: [x, y, theta (yaw)]
     ekf_.setState(Eigen::VectorXd::Zero(3));
 
     // Covariance matrix P
@@ -327,7 +327,7 @@ void Localization::publishEstimatedPose()
     q.setRPY(0.0, 0.0, state[2]);
     msg.pose.pose.orientation = tf2::toMsg(q);
 
-    // Covariance (map 3x3 [x, y, theta] into 6x6 [x, y, z, roll, pitch, yaw])
+    // Covariance (map 3x3 [x, y, theta (yaw)] into 6x6 [x, y, z, roll, pitch, yaw])
     msg.pose.covariance.fill(0.0);
 
     // X and Y variances & cross-covariances (indices 0, 1, 6, 7)

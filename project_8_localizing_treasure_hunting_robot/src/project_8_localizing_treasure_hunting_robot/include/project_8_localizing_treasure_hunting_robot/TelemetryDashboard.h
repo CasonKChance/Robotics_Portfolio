@@ -13,11 +13,11 @@
 struct Pose {
     double x{0.0};
     double y{0.0};
-    double theta{0.0};
+    double yaw{0.0};
 };
 
 /**
- * @brief Provides a dashboard which presents the current speed and pose [x, y, theta] of the robot. 
+ * @brief Provides a dashboard which presents the current speed and pose [x, y, yaw] of the robot. 
  */
 class TelemetryDashboard: public rclcpp::Node
 {
@@ -30,7 +30,7 @@ public:
     explicit TelemetryDashboard(const rclcpp::NodeOptions & options = rclcpp::NodeOptions());
 
 private:
-    Pose current_estimated_pose_;    // Represents the current estimated pose [x, y, theta] of the robot.
+    Pose current_estimated_pose_;    // Represents the current estimated pose [x, y, yaw] of the robot.
     double current_speed_;             // Represents the current speed (m/s) of the robot.
 
     rclcpp::Subscription < nav_msgs::msg::Odometry > ::SharedPtr odom_subscription_;
