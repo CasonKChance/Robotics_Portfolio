@@ -39,7 +39,7 @@ class ImageDecoder(Node):
 
         self.coordinates_publisher = self.create_publisher(
             Point,
-            'hint_coordinates',
+            '/hint_coordinates',
             10
         )
 

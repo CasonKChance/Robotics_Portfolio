@@ -18,13 +18,13 @@ TelemetryDashboard::TelemetryDashboard(const rclcpp::NodeOptions & options)
 : rclcpp::Node("telemetry_dashboard", options)
 {
     odom_subscription_ = this->create_subscription<nav_msgs::msg::Odometry>(
-        "odom",
+        "/odom",
         10,
         std::bind(&TelemetryDashboard::odomTopicCallback, this, _1)
     );
 
     pose_estimation_subscription_ = this->create_subscription<geometry_msgs::msg::PoseWithCovarianceStamped>(
-        "localization/estimate",
+        "/localization/estimate",
         10,
         std::bind(&TelemetryDashboard::poseEstimationCallback, this, _1)
     );

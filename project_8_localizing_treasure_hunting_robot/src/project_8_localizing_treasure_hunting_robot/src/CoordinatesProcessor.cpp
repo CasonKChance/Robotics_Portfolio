@@ -15,13 +15,13 @@ CoordinatesProcessor::CoordinatesProcessor(const rclcpp::NodeOptions & options)
     found_hints_.insert(current_hint_coordinates_);
 
     hint_coordinates_subscription_ = this->create_subscription<geometry_msgs::msg::Point>(
-        "hint_coordinates",
+        "/hint_coordinates",
         10,
         std::bind(&CoordinatesProcessor::hintCoordinatesTopicCallback, this, _1)
     );
 
     visualization_marker_publisher_ = this->create_publisher<visualization_msgs::msg::Marker>(
-        "visualization_marker",
+        "/visualization_marker",
         rclcpp::QoS(1).transient_local()
     );
 }

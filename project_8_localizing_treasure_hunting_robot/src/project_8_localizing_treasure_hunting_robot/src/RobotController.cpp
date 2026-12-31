@@ -16,7 +16,7 @@ static const double kMaximumAngularSpeed = 2.5;
 RobotController::RobotController(const rclcpp::NodeOptions & options)
 : rclcpp::Node("robot_controller", options)
 {
-  command_velocity_publisher_ = this->create_publisher<geometry_msgs::msg::Twist>("cmd_vel", 10);
+  command_velocity_publisher_ = this->create_publisher<geometry_msgs::msg::Twist>("/cmd_vel", 10);
 
   // Initialize SDL Window
   if (SDL_Init(SDL_INIT_VIDEO) != 0) {
