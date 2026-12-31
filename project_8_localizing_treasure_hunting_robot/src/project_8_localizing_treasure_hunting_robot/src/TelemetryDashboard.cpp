@@ -68,7 +68,7 @@ void TelemetryDashboard::printTelemetryData()
         "\tEstimated Pose: \n"
         "\t\tx: %.2f\n"
         "\t\ty: %.2f\n"
-        "\t\ttheta: %.2f\n",
+        "\t\ttheta (rad): %.2f\n",
         current_speed_,
         current_estimated_pose_.x,
         current_estimated_pose_.y,
@@ -92,7 +92,7 @@ void TelemetryDashboard::printTelemetryData()
         "\tEstimated Pose:\n"
         "\t\tx: %5.2f\033[K\n"
         "\t\ty: %5.2f\033[K\n"
-        "\t\ttheta: %5.2f\033[K\n",
+        "\t\ttheta (rad): %5.2f\033[K\n",
         std::abs(current_speed_) > kZeroVelocityThreshold ? current_speed_ : 0.00,
         current_estimated_pose_.x,
         current_estimated_pose_.y,
