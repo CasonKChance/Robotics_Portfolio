@@ -115,7 +115,7 @@ void Localization::predict(const double dt)
 
     W(0, 0) = std::pow(0.01, 2);
     W(1, 1) = std::pow(0.01, 2);
-    W(2, 2) = std::pow(0.01, 2);
+    W(2, 2) = std::pow(0.03, 2);
 
     // Calculate the process noise covariance.
     const Eigen::MatrixXd Q = G * M * G.transpose() + W * dt;
