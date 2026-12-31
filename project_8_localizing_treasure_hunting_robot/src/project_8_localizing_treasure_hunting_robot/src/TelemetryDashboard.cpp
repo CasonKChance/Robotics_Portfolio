@@ -10,7 +10,7 @@
 
 using namespace std::placeholders;
 
-static constexpr double kZeroVelocityThreshold = 1e-2;
+static constexpr double kZeroThreshold = 1e-2;
 
 /* Public Member Functions */
 
@@ -93,10 +93,10 @@ void TelemetryDashboard::printTelemetryData()
         "\t\tx: %5.2f\033[K\n"
         "\t\ty: %5.2f\033[K\n"
         "\t\ttheta (rad): %5.2f\033[K\n",
-        std::abs(current_speed_) > kZeroVelocityThreshold ? current_speed_ : 0.00,
-        current_estimated_pose_.x,
-        current_estimated_pose_.y,
-        current_estimated_pose_.theta
+        std::abs(current_speed_) > kZeroThreshold ? current_speed_ : 0.00,
+        std::abs(current_estimated_pose_.x) > kZeroThreshold ? current_estimated_pose_.x : 0.00,
+        std::abs(current_estimated_pose_.y) > kZeroThreshold ? current_estimated_pose_.y : 0.00,
+        std::abs(current_estimated_pose_.theta) > kZeroThreshold ? current_estimated_pose_.theta : 0.00
     );
 
     // Save current cursor position (\033[s)
